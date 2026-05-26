@@ -1,0 +1,1497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Board Activity Leaderboard</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --text: #1f1f1f;
+      --muted: #76746f;
+      --line: #d9d6ce;
+      --track: #e6e3db;
+      --accent: #111111;
+      --gold: #f7d85d;
+      --gold-soft: #fff7cc;
+      --silver: #d9d9d9;
+      --silver-soft: #eeeeee;
+      --bronze: #c77738;
+      --bronze-soft: #f8e9da;
+      --green: #0e9f6e;
+      --blue: #2d8bd4;
+      --pink: #df4b83;
+      --orange: #bd6d20;
+      --purple: #7b64d8;
+      --red: #d9534f;
+      --shadow: 0 18px 45px rgba(32, 28, 18, .08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 13px;
+      cursor: pointer;
+      transition: transform .08s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+
+    button:hover {
+      border-color: #bfb9ad;
+      box-shadow: 0 6px 18px rgba(30, 26, 18, .08);
+    }
+
+    button:active { transform: translateY(1px); }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.danger {
+      color: #9b1c1c;
+      border-color: #e7b8b8;
+      background: #fffafa;
+    }
+
+    button.small {
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .wrap {
+      width: min(1040px, calc(100% - 40px));
+      margin: 26px auto 36px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 15px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .trophy {
+      font-size: 31px;
+      line-height: 1;
+      filter: saturate(.9);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 3vw, 33px);
+      letter-spacing: -.03em;
+      line-height: 1.05;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .subline {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #c7c0b3;
+      display: inline-block;
+    }
+
+    .dot.ok { background: #61b980; }
+    .dot.warn { background: #d79b2a; }
+    .dot.err { background: #d9534f; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 0 14px;
+    }
+
+    .tab {
+      border-radius: 999px;
+      padding: 7px 15px;
+      background: #fff;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .tab.active {
+      color: #fff;
+      background: #111;
+      border-color: #111;
+    }
+
+    .podium-card,
+    .members-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .podium-card {
+      min-height: 355px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 34px 28px 0;
+      overflow: hidden;
+    }
+
+    .podium {
+      display: grid;
+      grid-template-columns: minmax(130px, 1fr) minmax(160px, 1fr) minmax(130px, 1fr);
+      align-items: end;
+      gap: 0;
+      width: min(700px, 100%);
+    }
+
+    .podium-person {
+      text-align: center;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(0,0,0,.08);
+      font-weight: 700;
+      letter-spacing: -.02em;
+      font-size: 14px;
+      color: rgba(0,0,0,.65);
+    }
+
+    .avatar.large {
+      width: 64px;
+      height: 64px;
+      font-size: 16px;
+    }
+
+    .medal {
+      margin-top: 8px;
+      font-size: 18px;
+      height: 22px;
+    }
+
+    .person-name {
+      max-width: 145px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 750;
+      margin-top: 2px;
+    }
+
+    .metric {
+      font-weight: 800;
+      margin-top: 6px;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .stand {
+      width: 100%;
+      margin-top: 18px;
+      border: 1px solid;
+      border-bottom: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+      letter-spacing: -.03em;
+      font-size: 28px;
+      min-height: 70px;
+    }
+
+    .place-1 .stand {
+      min-height: 108px;
+      background: var(--gold-soft);
+      border-color: #e3b71c;
+      color: #745100;
+      font-size: 31px;
+    }
+
+    .place-2 .stand {
+      min-height: 82px;
+      background: var(--silver-soft);
+      border-color: #a9a9a9;
+      color: #505050;
+    }
+
+    .place-3 .stand {
+      min-height: 70px;
+      background: var(--bronze-soft);
+      border-color: #c77738;
+      color: #753f18;
+    }
+
+    .section-label {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-weight: 800;
+      margin: 22px 0 10px;
+    }
+
+    .members-card {
+      overflow: hidden;
+    }
+
+    .member-row {
+      min-height: 78px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 44px 48px minmax(180px, 1fr) minmax(120px, 150px);
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .member-row:last-child { border-bottom: 0; }
+
+    .rank {
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .rank .rank-medal { font-size: 18px; }
+
+    .mini-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid rgba(0,0,0,.07);
+      color: rgba(0,0,0,.55);
+    }
+
+    .member-name {
+      font-weight: 780;
+      line-height: 1.1;
+      margin-bottom: 3px;
+    }
+
+    .role {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 11px;
+    }
+
+    .progress-track {
+      height: 5px;
+      width: 100%;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: currentColor;
+      border-radius: 999px;
+      transition: width .25s ease;
+    }
+
+    .score-cell {
+      justify-self: end;
+      text-align: left;
+      width: 120px;
+      font-weight: 850;
+      font-size: 18px;
+    }
+
+    .score-cell span {
+      display: block;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .legend {
+      color: var(--muted);
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      margin-top: 24px;
+    }
+
+    .legend-item::before {
+      content: "□";
+      color: #999;
+      margin-right: 5px;
+    }
+
+    .empty-state {
+      padding: 34px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 20, .45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      width: min(680px, 100%);
+      max-height: min(92vh, 900px);
+      overflow: auto;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 28px 90px rgba(0,0,0,.24);
+      border: 1px solid rgba(255,255,255,.45);
+    }
+
+    .modal.wide { width: min(900px, 100%); }
+
+    .modal-head {
+      padding: 20px 22px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 1;
+    }
+
+    .modal-title {
+      font-weight: 850;
+      letter-spacing: -.03em;
+      font-size: 21px;
+    }
+
+    .modal-subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .modal-body { padding: 20px 22px 22px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-weight: 760;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #998f7d;
+      box-shadow: 0 0 0 3px rgba(153, 143, 125, .14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .member-editor-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr .7fr .45fr auto;
+      gap: 10px;
+      align-items: end;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #fdfcf9;
+    }
+
+    .member-editor-row .field { margin: 0; }
+    input[type="color"] { padding: 4px; height: 41px; }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      margin-top: 7px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #111;
+      color: white;
+      padding: 12px 14px;
+      border-radius: 12px;
+      box-shadow: 0 14px 38px rgba(0,0,0,.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 80;
+      max-width: min(420px, calc(100vw - 36px));
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 22px, 1040px); margin-top: 18px; }
+      .topbar { flex-direction: column; }
+      .actions { width: 100%; justify-content: flex-start; }
+      .podium-card { min-height: 315px; padding: 30px 10px 0; }
+      .podium { grid-template-columns: 1fr 1.05fr 1fr; }
+      .person-name { max-width: 100px; }
+      .avatar { width: 44px; height: 44px; }
+      .avatar.large { width: 54px; height: 54px; }
+      .member-row { grid-template-columns: 34px 42px 1fr 74px; padding: 13px 11px; }
+      .score-cell { width: auto; font-size: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .member-editor-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="title-row">
+          <div class="trophy">🏆</div>
+          <h1 id="boardTitle">Board Activity Leaderboard</h1>
+        </div>
+        <div class="subline">
+          <span id="summaryText">0 total actions · 6 members</span>
+          <span>·</span>
+          <span class="dot" id="syncDot"></span>
+          <span id="syncText">demo mode</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="logActivityBtn">+ Log activity</button>
+        <button id="editMembersBtn">□ Edit members</button>
+        <button id="settingsBtn" title="Set up JSONBin syncing">□</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="Leaderboard filters">
+      <button class="tab active" data-tab="points">By points</button>
+      <button class="tab" data-tab="call">Calls</button>
+      <button class="tab" data-tab="postcard">Postcards</button>
+      <button class="tab" data-tab="p2p">P2P Campaigns</button>
+      <button class="tab" data-tab="event">Events</button>
+      <button class="tab" data-tab="money">Money Raised</button>
+    </nav>
+
+    <section class="podium-card" id="podiumCard"></section>
+
+    <div class="section-label">All members</div>
+    <section class="members-card" id="membersCard"></section>
+
+    <footer class="legend" id="legend"></footer>
+  </div>
+
+  <div class="modal-backdrop" id="activityModal" role="dialog" aria-modal="true" aria-labelledby="activityTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="activityTitle">Log board activity</div>
+          <div class="modal-subtitle">Add calls, postcards, peer-to-peer campaigns, or event attendance. Totals update for everyone after the next sync.</div>
+        </div>
+        <button class="small" data-close="activityModal">Close</button>
+      </div>
+      <form class="modal-body" id="activityForm">
+        <div class="grid">
+          <div class="field">
+            <label for="activityMember">Board member</label>
+            <select id="activityMember" required></select>
+          </div>
+          <div class="field">
+            <label for="activityType">Activity type</label>
+            <select id="activityType" required>
+              <option value="call">Phone call</option>
+              <option value="postcard">Postcard</option>
+              <option value="p2p">P2P campaign</option>
+              <option value="event">Event</option>
+              <option value="money">Money raised</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="activityCount" id="activityCountLabel">Count</label>
+            <input id="activityCount" type="number" min="1" step="1" value="1" required />
+            <div class="hint" id="activityCountHint">Use whole numbers. For money raised, enter dollars.</div>
+          </div>
+          <div class="field">
+            <label for="activityDate">Date</label>
+            <input id="activityDate" type="date" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="activityNotes">Notes, optional</label>
+          <input id="activityNotes" placeholder="Example: Called 3 spring appeal prospects" />
+        </div>
+        <div class="button-row">
+          <button type="button" data-close="activityModal">Cancel</button>
+          <button class="primary" type="submit">Save activity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="membersModal" role="dialog" aria-modal="true" aria-labelledby="membersTitle">
+    <div class="modal wide">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="membersTitle">Edit members</div>
+          <div class="modal-subtitle">Update names, roles, initials, and avatar colors. Rankings are calculated from logged activity.</div>
+        </div>
+        <button class="small" data-close="membersModal">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="memberEditor"></div>
+        <button type="button" id="addMemberBtn">+ Add member</button>
+        <div class="button-row">
+          <button type="button" data-close="membersModal">Cancel</button>
+          <button class="primary" type="button" id="saveMembersBtn">Save members</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal wide">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="settingsTitle">Share + sync setup</div>
+          <div class="modal-subtitle">To turn on live sharing, paste both your JSONBin Bin ID and a JSONBin Access Key below. The Bin ID alone is not enough. The box at the bottom is only for copying/importing JSON; it does not connect the board by itself.</div>
+        </div>
+        <button class="small" data-close="settingsModal">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid">
+          <div class="field">
+            <label for="settingsTitleInput">Board title</label>
+            <input id="settingsTitleInput" />
+          </div>
+          <div class="field">
+            <label for="syncSecondsInput">Sync interval, seconds</label>
+            <input id="syncSecondsInput" type="number" min="5" step="1" />
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="binIdInput">JSONBin Bin ID</label>
+            <input id="binIdInput" placeholder="Example: 665f..." autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="accessKeyInput">JSONBin key</label>
+            <input id="accessKeyInput" placeholder="Paste an Access Key with read + update permissions" autocomplete="off" />
+            <div class="hint">Best option: create a JSONBin Access Key with Bins read + update permissions in the same account as this Bin ID. If you paste your Master Key for testing, do not share this page with board members.</div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="callPointsInput">Phone call points</label>
+            <input id="callPointsInput" type="number" min="0" step="1" />
+          </div>
+          <div class="field">
+            <label for="postcardPointsInput">Postcard points</label>
+            <input id="postcardPointsInput" type="number" min="0" step="1" />
+          </div>
+          <div class="field">
+            <label for="p2pPointsInput">P2P campaign points</label>
+            <input id="p2pPointsInput" type="number" min="0" step="1" />
+          </div>
+          <div class="field">
+            <label for="eventPointsInput">Event points</label>
+            <input id="eventPointsInput" type="number" min="0" step="1" />
+          </div>
+        </div>
+
+        <div class="button-row" style="justify-content:flex-start">
+          <button type="button" id="saveSettingsBtn" class="primary">Save setup</button>
+          <button type="button" id="copyShareLinkBtn">Copy board share link</button>
+          <button type="button" id="loadRemoteBtn">Load from JSONBin</button>
+          <button type="button" id="pushRemoteBtn">Push current board to JSONBin</button>
+          <button type="button" id="copyStarterBtn">Copy starter JSON</button>
+          <button type="button" id="exportJsonBtn">Export JSON</button>
+          <button type="button" id="resetDemoBtn" class="danger">Reset demo data</button>
+        </div>
+
+        <div class="status-pill"><span class="dot" id="settingsDot"></span><span id="settingsStatus">Not connected yet.</span></div>
+        <div class="hint">You do not share the JSONBin URL with board members. Share the hosted leaderboard page link instead. The “Copy board share link” button creates a link to this page with the Bin ID and key included, so only share it with trusted people.</div>
+        <div class="hint">Tip: keys that start with <code>$2a$</code>, <code>$2b$</code>, or <code>$2y$</code> are usually Master Keys. They can be used for testing, but should not be shared with board members.</div>
+
+        <div class="field" style="margin-top:18px">
+          <label for="jsonBox">Import / exported JSON — helper box only</label>
+          <textarea id="jsonBox" placeholder="This box is only for copying/importing JSON locally. For live syncing, paste the starter JSON into JSONBin, then add the Bin ID and Access Key above."></textarea>
+          <div class="button-row">
+            <button type="button" id="importJsonBtn">Import JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_ROOT = "https://api.jsonbin.io/v3";
+    const STORAGE_KEY = "boardLeaderboardData:v1";
+    const CONFIG_KEY = "boardLeaderboardConfig:v1";
+
+    const ACTIVITY_META = {
+      call: { label: "Calls", singular: "Phone call", color: "var(--blue)", emoji: "☎" },
+      postcard: { label: "Postcards", singular: "Postcard", color: "var(--orange)", emoji: "✉" },
+      p2p: { label: "P2P Campaigns", singular: "P2P campaign", color: "var(--purple)", emoji: "□" },
+      event: { label: "Events", singular: "Event", color: "var(--red)", emoji: "□" },
+      money: { label: "Money Raised", singular: "Money raised", color: "var(--green)", emoji: "$" }
+    };
+
+    const DEFAULT_DATA = {
+      schemaVersion: 1,
+      settings: {
+        title: "Board Activity Leaderboard",
+        syncSeconds: 10,
+        pointValues: { call: 3, postcard: 1, p2p: 2, event: 4 }
+      },
+      members: [
+        { id: "erin-robbins", name: "Erin Robbins", role: "President", initials: "ER", color: "#c9f4df" },
+        { id: "michelle-leporini", name: "Michelle Leporini", role: "Vice President", initials: "ML", color: "#d8efff" },
+        { id: "jason-xie", name: "Jason Xie", role: "Treasurer", initials: "JX", color: "#ffdce8" },
+        { id: "casey-koppelson", name: "Casey Koppelson", role: "Secretary", initials: "CK", color: "#ffecd4" },
+        { id: "jessi-bailey", name: "Jessi Bailey", role: "Member", initials: "JB", color: "#e5ddff" },
+        { id: "jessica-taylor", name: "Jessica Taylor", role: "Member", initials: "JT", color: "#ffe1d5" }
+      ],
+      activities: [],
+      updatedAt: new Date().toISOString(),
+      updatedBy: "local"
+    };
+
+    let state = normalize(loadJson(STORAGE_KEY) || structuredClone(DEFAULT_DATA));
+    let config = loadConfigFromUrl(loadJson(CONFIG_KEY) || { binId: "", accessKey: "" });
+    let activeTab = "points";
+    let syncTimer = null;
+    let saving = false;
+    let lastSyncAt = null;
+
+    const els = {
+      boardTitle: document.getElementById("boardTitle"),
+      summaryText: document.getElementById("summaryText"),
+      syncText: document.getElementById("syncText"),
+      syncDot: document.getElementById("syncDot"),
+      tabs: document.getElementById("tabs"),
+      podiumCard: document.getElementById("podiumCard"),
+      membersCard: document.getElementById("membersCard"),
+      legend: document.getElementById("legend"),
+      activityModal: document.getElementById("activityModal"),
+      membersModal: document.getElementById("membersModal"),
+      settingsModal: document.getElementById("settingsModal"),
+      activityForm: document.getElementById("activityForm"),
+      activityMember: document.getElementById("activityMember"),
+      activityType: document.getElementById("activityType"),
+      activityCount: document.getElementById("activityCount"),
+      activityCountLabel: document.getElementById("activityCountLabel"),
+      activityCountHint: document.getElementById("activityCountHint"),
+      activityDate: document.getElementById("activityDate"),
+      activityNotes: document.getElementById("activityNotes"),
+      memberEditor: document.getElementById("memberEditor"),
+      toast: document.getElementById("toast"),
+      settingsDot: document.getElementById("settingsDot"),
+      settingsStatus: document.getElementById("settingsStatus")
+    };
+
+    function loadConfigFromUrl(savedConfig) {
+      const configFromStorage = savedConfig || { binId: "", accessKey: "" };
+      const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : "";
+      if (!hash) return configFromStorage;
+
+      const params = new URLSearchParams(hash);
+      const binId = params.get("bin") || params.get("binId");
+      const accessKey = params.get("key") || params.get("accessKey");
+
+      if (!binId && !accessKey) return configFromStorage;
+
+      const loadedConfig = {
+        binId: binId ? binId.trim() : configFromStorage.binId,
+        accessKey: accessKey ? decodeURIComponent(accessKey).trim() : configFromStorage.accessKey
+      };
+
+      try {
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(loadedConfig));
+      } catch (error) {
+        console.warn("Could not save URL config", error);
+      }
+
+      return loadedConfig;
+    }
+
+    function buildShareLink() {
+      const url = new URL(window.location.href);
+      url.hash = new URLSearchParams({
+        bin: config.binId || "",
+        key: config.accessKey || ""
+      }).toString();
+      return url.toString();
+    }
+
+    function loadJson(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (error) {
+        console.warn("Could not read local storage", error);
+        return null;
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    }
+
+    function normalize(data) {
+      const normalized = data && typeof data === "object" ? data : structuredClone(DEFAULT_DATA);
+      normalized.schemaVersion = normalized.schemaVersion || 1;
+      normalized.settings = normalized.settings || {};
+      normalized.settings.title = normalized.settings.title || "Board Activity Leaderboard";
+      normalized.settings.syncSeconds = Number(normalized.settings.syncSeconds || 10);
+      normalized.settings.pointValues = {
+        call: Number(normalized.settings.pointValues?.call ?? 3),
+        postcard: Number(normalized.settings.pointValues?.postcard ?? 1),
+        p2p: Number(normalized.settings.pointValues?.p2p ?? 2),
+        event: Number(normalized.settings.pointValues?.event ?? 4)
+      };
+      normalized.members = Array.isArray(normalized.members) ? normalized.members : [];
+      normalized.activities = Array.isArray(normalized.activities) ? normalized.activities : [];
+      normalized.members = normalized.members.map((member, index) => ({
+        id: member.id || slugify(member.name || `member-${index + 1}`),
+        name: member.name || `Member ${index + 1}`,
+        role: member.role || "Member",
+        initials: member.initials || initials(member.name || `M${index + 1}`),
+        color: member.color || pickColor(index)
+      }));
+      normalized.activities = normalized.activities.map((activity, index) => {
+        const type = activity.type && ACTIVITY_META[activity.type] ? activity.type : "call";
+        return {
+          id: activity.id || cryptoId(`activity-${index}`),
+          memberId: activity.memberId,
+          type,
+          count: type === "money" ? 1 : Number(activity.count || 1),
+          amount: type === "money" ? Number(activity.amount ?? activity.count ?? 0) : 0,
+          date: activity.date || todayString(),
+          notes: activity.notes || "",
+          createdAt: activity.createdAt || new Date().toISOString()
+        };
+      }).filter(activity => normalized.members.some(member => member.id === activity.memberId));
+      normalized.updatedAt = normalized.updatedAt || new Date().toISOString();
+      normalized.updatedBy = normalized.updatedBy || "local";
+      return normalized;
+    }
+
+    function slugify(value) {
+      return String(value).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || cryptoId("member");
+    }
+
+    function initials(name) {
+      return String(name || "")
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase())
+        .join("") || "?";
+    }
+
+    function cryptoId(prefix = "id") {
+      if (window.crypto?.randomUUID) return `${prefix}-${crypto.randomUUID()}`;
+      return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function todayString() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function pickColor(index) {
+      return ["#c9f4df", "#d8efff", "#ffdce8", "#ffecd4", "#e5ddff", "#ffe1d5", "#d9f5f0", "#f5e3ff"][index % 8];
+    }
+
+    function getMetric(memberId, type = activeTab) {
+      const totals = state.activities
+        .filter(activity => activity.memberId === memberId)
+        .reduce((acc, activity) => {
+          if (activity.type === "money") {
+            acc.money += Number(activity.amount || 0);
+          } else {
+            acc.actions += Number(activity.count || 0);
+            acc[activity.type] += Number(activity.count || 0);
+            acc.points += Number(activity.count || 0) * Number(state.settings.pointValues[activity.type] || 0);
+          }
+          return acc;
+        }, { points: 0, actions: 0, call: 0, postcard: 0, p2p: 0, event: 0, money: 0 });
+
+      if (type === "points") return totals.points;
+      return totals[type] || 0;
+    }
+
+    function metricLabel() {
+      if (activeTab === "points") return "pts";
+      if (activeTab === "money") return "raised";
+      return ACTIVITY_META[activeTab].label.toLowerCase();
+    }
+
+    function rankedMembers() {
+      return state.members
+        .map((member, originalIndex) => ({ ...member, metric: getMetric(member.id), originalIndex }))
+        .sort((a, b) => (b.metric - a.metric) || (a.originalIndex - b.originalIndex));
+    }
+
+    function totalActions() {
+      return state.activities
+        .filter(activity => activity.type !== "money")
+        .reduce((sum, activity) => sum + Number(activity.count || 0), 0);
+    }
+
+    function totalMoneyRaised() {
+      return state.activities
+        .filter(activity => activity.type === "money")
+        .reduce((sum, activity) => sum + Number(activity.amount || 0), 0);
+    }
+
+    function setSyncStatus(kind, text) {
+      els.syncDot.className = `dot ${kind || ""}`.trim();
+      els.syncText.textContent = text;
+      els.settingsDot.className = `dot ${kind || ""}`.trim();
+      els.settingsStatus.textContent = text;
+    }
+
+    function render() {
+      state = normalize(state);
+      saveLocal();
+      document.title = state.settings.title;
+      els.boardTitle.textContent = state.settings.title;
+      els.summaryText.textContent = `${totalActions()} total action${totalActions() === 1 ? "" : "s"} · ${formatMoney(totalMoneyRaised())} raised · ${state.members.length} member${state.members.length === 1 ? "" : "s"}`;
+
+      if (!config.binId || !config.accessKey) {
+        if (config.binId && !config.accessKey) {
+          setSyncStatus("warn", "JSONBin Bin ID saved, but Access Key is missing");
+        } else if (!config.binId && config.accessKey) {
+          setSyncStatus("warn", "Access Key saved, but JSONBin Bin ID is missing");
+        } else {
+          setSyncStatus("warn", "demo mode · add JSONBin Bin ID + Access Key to share");
+        }
+      } else if (saving) {
+        setSyncStatus("warn", "syncing…");
+      } else if (lastSyncAt) {
+        setSyncStatus("ok", `syncs every ${state.settings.syncSeconds}s · last synced ${lastSyncAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
+      } else {
+        setSyncStatus("ok", `syncs every ${state.settings.syncSeconds}s`);
+      }
+
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.tab === activeTab);
+      });
+
+      renderPodium();
+      renderMemberList();
+      renderLegend();
+      populateActivityMembers();
+    }
+
+    function renderPodium() {
+      if (!state.members.length) {
+        els.podiumCard.innerHTML = `<div class="empty-state">Add board members to start the leaderboard.</div>`;
+        return;
+      }
+
+      const top = rankedMembers().slice(0, 3);
+      const slots = [top[1], top[0], top[2]].filter(Boolean);
+      const placeByIndex = new Map([[top[0]?.id, 1], [top[1]?.id, 2], [top[2]?.id, 3]]);
+      const medalByPlace = { 1: "🥇", 2: "🥈", 3: "🥉" };
+
+      els.podiumCard.innerHTML = `
+        <div class="podium">
+          ${slots.map(member => {
+            const place = placeByIndex.get(member.id);
+            const color = metricColor(member.originalIndex);
+            return `
+              <div class="podium-person place-${place}" style="color:${color}">
+                <div class="avatar ${place === 1 ? "large" : ""}" style="background:${member.color}">${escapeHtml(member.initials)}</div>
+                <div class="medal">${medalByPlace[place]}</div>
+                <div class="person-name" title="${escapeHtml(member.name)}">${escapeHtml(member.name.split(" ")[0] || member.name)}</div>
+                <div class="metric">${formatMetric(member.metric)}</div>
+                <div class="metric-label">${metricLabel()}</div>
+                <div class="stand">#${place}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderMemberList() {
+      const ranked = rankedMembers();
+      if (!ranked.length) {
+        els.membersCard.innerHTML = `<div class="empty-state">No members yet.</div>`;
+        return;
+      }
+      const maxMetric = Math.max(1, ...ranked.map(member => member.metric));
+      els.membersCard.innerHTML = ranked.map((member, index) => {
+        const rank = index + 1;
+        const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank;
+        const color = metricColor(member.originalIndex);
+        const width = member.metric > 0 ? Math.max(4, (member.metric / maxMetric) * 100) : 0;
+        return `
+          <div class="member-row" style="color:${color}">
+            <div class="rank"><span class="rank-medal">${medal}</span></div>
+            <div class="mini-avatar" style="background:${member.color}">${escapeHtml(member.initials)}</div>
+            <div>
+              <div class="member-name">${escapeHtml(member.name)}</div>
+              <div class="role">${escapeHtml(member.role)} · ${formatMoney(getMetric(member.id, "money"))} raised</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${width}%"></div></div>
+            </div>
+            <div class="score-cell">${formatMetric(member.metric)}<span>${metricLabel()}</span></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLegend() {
+      const points = state.settings.pointValues;
+      els.legend.innerHTML = `
+        <span class="legend-item">Phone call = ${points.call} pts</span>
+        <span class="legend-item">Postcard = ${points.postcard} pt${points.postcard === 1 ? "" : "s"}</span>
+        <span class="legend-item">P2P campaign = ${points.p2p} pts</span>
+        <span class="legend-item">Event = ${points.event} pts</span>
+        <span class="legend-item">Money raised is tracked separately</span>
+      `;
+    }
+
+    function formatMoney(value) {
+      return Number(value || 0).toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    }
+
+    function formatMetric(value) {
+      return activeTab === "money" ? formatMoney(value) : Number(value || 0).toLocaleString();
+    }
+
+    function metricColor(index) {
+      const colors = ["var(--green)", "var(--blue)", "var(--pink)", "var(--orange)", "var(--purple)", "var(--red)"];
+      return colors[index % colors.length];
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>'"]/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+      }[character]));
+    }
+
+    function openModal(id) {
+      if (id === "activityModal") {
+        populateActivityMembers();
+        els.activityDate.value = todayString();
+        els.activityCount.value = 1;
+        updateActivityAmountFields();
+      }
+      if (id === "membersModal") renderMemberEditor();
+      if (id === "settingsModal") renderSettings();
+      document.getElementById(id).classList.add("show");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("show");
+    }
+
+    function populateActivityMembers() {
+      els.activityMember.innerHTML = state.members
+        .map(member => `<option value="${escapeHtml(member.id)}">${escapeHtml(member.name)}</option>`)
+        .join("");
+    }
+
+    function renderMemberEditor() {
+      els.memberEditor.innerHTML = state.members.map(member => `
+        <div class="member-editor-row" data-member-id="${escapeHtml(member.id)}">
+          <div class="field"><label>Name</label><input data-field="name" value="${escapeHtml(member.name)}" /></div>
+          <div class="field"><label>Role</label><input data-field="role" value="${escapeHtml(member.role)}" /></div>
+          <div class="field"><label>Initials</label><input data-field="initials" value="${escapeHtml(member.initials)}" maxlength="4" /></div>
+          <div class="field"><label>Color</label><input data-field="color" type="color" value="${escapeHtml(member.color)}" /></div>
+          <button type="button" class="small danger" data-remove-member>Remove</button>
+        </div>
+      `).join("");
+    }
+
+    function readMemberEditor() {
+      const rows = Array.from(document.querySelectorAll(".member-editor-row"));
+      state.members = rows.map((row, index) => {
+        const get = field => row.querySelector(`[data-field="${field}"]`).value.trim();
+        const name = get("name") || `Member ${index + 1}`;
+        return {
+          id: row.dataset.memberId || slugify(name),
+          name,
+          role: get("role") || "Member",
+          initials: get("initials") || initials(name),
+          color: get("color") || pickColor(index)
+        };
+      });
+      state = normalize(state);
+    }
+
+    function renderSettings() {
+      document.getElementById("settingsTitleInput").value = state.settings.title;
+      document.getElementById("syncSecondsInput").value = state.settings.syncSeconds;
+      document.getElementById("binIdInput").value = config.binId || "";
+      document.getElementById("accessKeyInput").value = config.accessKey || "";
+      document.getElementById("callPointsInput").value = state.settings.pointValues.call;
+      document.getElementById("postcardPointsInput").value = state.settings.pointValues.postcard;
+      document.getElementById("p2pPointsInput").value = state.settings.pointValues.p2p;
+      document.getElementById("eventPointsInput").value = state.settings.pointValues.event;
+      document.getElementById("jsonBox").value = "";
+    }
+
+    function readSettingsForm() {
+      state.settings.title = document.getElementById("settingsTitleInput").value.trim() || "Board Activity Leaderboard";
+      state.settings.syncSeconds = Math.max(5, Number(document.getElementById("syncSecondsInput").value || 10));
+      state.settings.pointValues = {
+        call: Number(document.getElementById("callPointsInput").value || 0),
+        postcard: Number(document.getElementById("postcardPointsInput").value || 0),
+        p2p: Number(document.getElementById("p2pPointsInput").value || 0),
+        event: Number(document.getElementById("eventPointsInput").value || 0)
+      };
+      config.binId = normalizeBinId(document.getElementById("binIdInput").value);
+      config.accessKey = cleanJsonbinKey(document.getElementById("accessKeyInput").value);
+      touch("settings");
+    }
+
+    function touch(updatedBy = "local") {
+      state.updatedAt = new Date().toISOString();
+      state.updatedBy = updatedBy;
+      state = normalize(state);
+      saveLocal();
+      render();
+    }
+
+    function mergeRemoteIntoLocal(remote) {
+      const remoteActivities = Array.isArray(remote.activities) ? remote.activities : [];
+      const byId = new Map(remoteActivities.map(activity => [activity.id, activity]));
+      for (const activity of state.activities) byId.set(activity.id, activity);
+      state.activities = Array.from(byId.values());
+      state = normalize(state);
+    }
+
+    function looksLikeMasterKey(key) {
+      return /^\$2[aby]\$/.test(String(key || "").trim());
+    }
+
+    function cleanJsonbinKey(key) {
+      return String(key || "").trim();
+    }
+
+    function normalizeBinId(value) {
+      const raw = String(value || "").trim();
+      const match = raw.match(/[a-f0-9]{24}/i);
+      return match ? match[0] : raw;
+    }
+
+    async function jsonbinFetch(url, options = {}) {
+      const key = cleanJsonbinKey(config.accessKey);
+      const baseHeaders = options.headers || {};
+      const preferredHeader = looksLikeMasterKey(key) ? "X-Master-Key" : "X-Access-Key";
+      const fallbackHeader = preferredHeader === "X-Master-Key" ? "X-Access-Key" : "X-Master-Key";
+
+      const firstAttempt = await fetch(url, {
+        ...options,
+        headers: { ...baseHeaders, [preferredHeader]: key }
+      });
+
+      if (firstAttempt.ok || ![401, 403].includes(firstAttempt.status)) return firstAttempt;
+
+      const firstError = await readableError(firstAttempt.clone());
+
+      const secondAttempt = await fetch(url, {
+        ...options,
+        headers: { ...baseHeaders, [fallbackHeader]: key }
+      });
+
+      if (secondAttempt.ok) {
+        if (fallbackHeader === "X-Master-Key") {
+          toast("Connected using a Master Key. Do not share this key publicly.");
+        }
+        return secondAttempt;
+      }
+
+      const secondError = await readableError(secondAttempt.clone());
+      const keyType = looksLikeMasterKey(key) ? "Master Key" : "Access Key";
+      throw new Error(`${keyType} did not work for this Bin ID. Check that the Bin ID and key are copied from the same JSONBin account. Details: ${preferredHeader} failed: ${firstError}; ${fallbackHeader} failed: ${secondError}`);
+    }
+
+    async function readRemote({ forceReplace = false } = {}) {
+      if (!config.binId || !config.accessKey) throw new Error("Add your JSONBin Bin ID and JSONBin key first.");
+      const response = await jsonbinFetch(`${API_ROOT}/b/${encodeURIComponent(config.binId)}/latest?meta=false`, {
+        method: "GET",
+        headers: { "X-Bin-Meta": "false" }
+      });
+      if (!response.ok) throw new Error(await readableError(response));
+      const json = await response.json();
+      const remote = normalize(json.record || json);
+      if (forceReplace || new Date(remote.updatedAt) > new Date(state.updatedAt)) {
+        state = remote;
+        saveLocal();
+        render();
+      }
+      lastSyncAt = new Date();
+      render();
+      return remote;
+    }
+
+    async function pushRemote() {
+      if (!config.binId || !config.accessKey) throw new Error("Add your JSONBin Bin ID and JSONBin key first.");
+      saving = true;
+      render();
+      try {
+        try {
+          const remote = await readRemote({ forceReplace: false });
+          mergeRemoteIntoLocal(remote);
+        } catch (error) {
+          console.warn("Could not pre-merge remote changes", error);
+        }
+        state.updatedAt = new Date().toISOString();
+        const response = await jsonbinFetch(`${API_ROOT}/b/${encodeURIComponent(config.binId)}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Bin-Versioning": "false"
+          },
+          body: JSON.stringify(state)
+        });
+        if (!response.ok) throw new Error(await readableError(response));
+        lastSyncAt = new Date();
+        saveLocal();
+        toast("Saved to JSONBin.");
+      } finally {
+        saving = false;
+        render();
+      }
+    }
+
+    async function readableError(response) {
+      try {
+        const json = await response.json();
+        return json.message || `${response.status} ${response.statusText}`;
+      } catch {
+        return `${response.status} ${response.statusText}`;
+      }
+    }
+
+    function restartSync() {
+      if (syncTimer) clearInterval(syncTimer);
+      if (!config.binId || !config.accessKey) return;
+      syncTimer = setInterval(async () => {
+        if (saving) return;
+        try {
+          await readRemote({ forceReplace: false });
+        } catch (error) {
+          setSyncStatus("err", `sync error: ${error.message}`);
+        }
+      }, Math.max(5, state.settings.syncSeconds) * 1000);
+    }
+
+    function toast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(els.toast._timer);
+      els.toast._timer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+    }
+
+    async function copyText(text, fallbackElement = null) {
+      const value = String(text || "");
+
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(value);
+          toast("Copied.");
+          return true;
+        } catch (error) {
+          console.warn("Clipboard was blocked. Falling back to text selection.", error);
+        }
+      }
+
+      if (fallbackElement) {
+        fallbackElement.value = value;
+        fallbackElement.focus();
+        fallbackElement.select();
+        fallbackElement.setSelectionRange(0, value.length);
+        toast("Clipboard blocked. Text is selected in the box — press Ctrl/Cmd+C.");
+        return false;
+      }
+
+      toast("Clipboard blocked. Copy manually from the text box.");
+      return false;
+    }
+
+    document.getElementById("logActivityBtn").addEventListener("click", () => openModal("activityModal"));
+    document.getElementById("editMembersBtn").addEventListener("click", () => openModal("membersModal"));
+    document.getElementById("settingsBtn").addEventListener("click", () => openModal("settingsModal"));
+
+    document.querySelectorAll("[data-close]").forEach(button => {
+      button.addEventListener("click", () => closeModal(button.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", event => {
+        if (event.target === backdrop) backdrop.classList.remove("show");
+      });
+    });
+
+    els.tabs.addEventListener("click", event => {
+      const button = event.target.closest(".tab");
+      if (!button) return;
+      activeTab = button.dataset.tab;
+      render();
+    });
+
+    els.activityType.addEventListener("change", updateActivityAmountFields);
+
+    function updateActivityAmountFields() {
+      const isMoney = els.activityType.value === "money";
+      els.activityCountLabel.textContent = isMoney ? "Amount raised" : "Count";
+      els.activityCount.min = isMoney ? "0" : "1";
+      els.activityCount.step = isMoney ? "0.01" : "1";
+      els.activityCount.placeholder = isMoney ? "Example: 250" : "Example: 3";
+      els.activityCountHint.textContent = isMoney ? "Enter the total dollar amount credited to this board member." : "Use whole numbers. For money raised, choose Money raised as the activity type.";
+    }
+
+    els.activityForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!els.activityMember.value) return toast("Add a member first.");
+      const type = els.activityType.value;
+      const rawValue = Number(els.activityCount.value || 0);
+      state.activities.push({
+        id: cryptoId("activity"),
+        memberId: els.activityMember.value,
+        type,
+        count: type === "money" ? 1 : Math.max(1, rawValue),
+        amount: type === "money" ? Math.max(0, rawValue) : 0,
+        date: els.activityDate.value || todayString(),
+        notes: els.activityNotes.value.trim(),
+        createdAt: new Date().toISOString()
+      });
+      touch("activity");
+      closeModal("activityModal");
+      if (config.binId && config.accessKey) {
+        try { await pushRemote(); } catch (error) { setSyncStatus("err", `sync error: ${error.message}`); toast(`Saved locally, but sync failed: ${error.message}`); }
+      } else {
+        toast("Saved locally. Set up JSONBin to share live.");
+      }
+    });
+
+    document.getElementById("addMemberBtn").addEventListener("click", () => {
+      const index = state.members.length;
+      state.members.push({ id: cryptoId("member"), name: `Member ${index + 1}`, role: "Member", initials: `M${index + 1}`, color: pickColor(index) });
+      renderMemberEditor();
+    });
+
+    els.memberEditor.addEventListener("click", event => {
+      const removeButton = event.target.closest("[data-remove-member]");
+      if (!removeButton) return;
+      const row = removeButton.closest(".member-editor-row");
+      if (confirm("Remove this member from the leaderboard? Their existing activities will also be removed from totals.")) {
+        const memberId = row.dataset.memberId;
+        row.remove();
+        state.activities = state.activities.filter(activity => activity.memberId !== memberId);
+      }
+    });
+
+    document.getElementById("saveMembersBtn").addEventListener("click", async () => {
+      readMemberEditor();
+      touch("members");
+      closeModal("membersModal");
+      if (config.binId && config.accessKey) {
+        try { await pushRemote(); } catch (error) { setSyncStatus("err", `sync error: ${error.message}`); toast(`Saved locally, but sync failed: ${error.message}`); }
+      } else {
+        toast("Saved locally. Set up JSONBin to share live.");
+      }
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      readSettingsForm();
+      saveLocal();
+      restartSync();
+      toast("Setup saved.");
+      if (config.binId && config.accessKey) {
+        try { await pushRemote(); } catch (error) { setSyncStatus("err", `sync error: ${error.message}`); toast(`Setup saved locally, but JSONBin failed: ${error.message}`); }
+      }
+    });
+
+    document.getElementById("loadRemoteBtn").addEventListener("click", async () => {
+      readSettingsForm();
+      try {
+        await readRemote({ forceReplace: true });
+        restartSync();
+        toast("Loaded from JSONBin.");
+      } catch (error) {
+        setSyncStatus("err", `sync error: ${error.message}`);
+        toast(error.message);
+      }
+    });
+
+    document.getElementById("pushRemoteBtn").addEventListener("click", async () => {
+      readSettingsForm();
+      restartSync();
+      try { await pushRemote(); } catch (error) { setSyncStatus("err", `sync error: ${error.message}`); toast(error.message); }
+    });
+
+    document.getElementById("copyShareLinkBtn").addEventListener("click", async () => {
+      readSettingsForm();
+      if (!config.binId || !config.accessKey) {
+        toast("Add your Bin ID and key first, then copy the share link.");
+        return;
+      }
+      const shareLink = buildShareLink();
+      document.getElementById("jsonBox").value = shareLink;
+      await copyText(shareLink, document.getElementById("jsonBox"));
+    });
+
+    document.getElementById("copyStarterBtn").addEventListener("click", () => {
+      const starterJson = JSON.stringify(normalize(structuredClone(DEFAULT_DATA)), null, 2);
+      document.getElementById("jsonBox").value = starterJson;
+      copyText(starterJson, document.getElementById("jsonBox"));
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      document.getElementById("jsonBox").value = JSON.stringify(state, null, 2);
+      toast("Export placed in the text box.");
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", async () => {
+      try {
+        const imported = JSON.parse(document.getElementById("jsonBox").value);
+        state = normalize(imported);
+        touch("import");
+        toast("Imported JSON.");
+        if (config.binId && config.accessKey) await pushRemote();
+      } catch (error) {
+        toast(`Import failed: ${error.message}`);
+      }
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      if (!confirm("Reset this browser to the starter board data? This does not erase JSONBin unless you push it afterward.")) return;
+      state = normalize(structuredClone(DEFAULT_DATA));
+      saveLocal();
+      render();
+      toast("Demo data reset locally.");
+    });
+
+    render();
+    restartSync();
+    if (config.binId && config.accessKey) {
+      readRemote({ forceReplace: false }).catch(error => setSyncStatus("err", `sync error: ${error.message}`));
+    }
+  </script>
+</body>
+</html>
